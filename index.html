@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дневник силы</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дневник силы">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F2F7" id="themeColor">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#F2F2F7;--card:#FFFFFF;--text:#000000;--sec:#6C6C70;--ter:#8A8A8E;--sep:#E5E5EA;--fill:#F2F2F7;--fill2:#E3E3E8;--seg:#FFFFFF;
+  --tabin:#7C7C82;--btn:#000000;--btnfg:#FFFFFF;--link:#2A8CFF;--green:#2DB84D;--dash:#C7C7CC;--overlay:rgba(0,0,0,.28);
+  --sheet:#F2F2F7;--scard:#FFFFFF;--spill:#FFFFFF;--key:#FFFFFF;--grab:#C7C7CC;--close:#E5E5EA;--red:#FF3B30;--toggle:#34C759;
+  --track:#EFEFF4;--glass:rgba(255,255,255,.74);--glassbd:rgba(0,0,0,.07);--glassh:rgba(0,0,0,.07);--glasssh:0 10px 30px rgba(0,0,0,.13);
+  --stepbg:#F2F2F7;--sheetfill:#F2F2F7;
+}
+[data-theme="dark"]{
+  --bg:#000000;--card:#1C1C1E;--text:#FFFFFF;--sec:#98989F;--ter:#8D8D93;--sep:#38383A;--fill:#2C2C2E;--fill2:#2C2C2E;--seg:#636366;
+  --tabin:#8D8D93;--btn:#FFFFFF;--btnfg:#000000;--link:#409CFF;--green:#30D158;--dash:#48484A;--overlay:rgba(0,0,0,.55);
+  --sheet:#1C1C1E;--scard:#2C2C2E;--spill:#3A3A3C;--key:#2C2C2E;--grab:#5A5A5E;--close:#3A3A3C;--red:#FF453A;--toggle:#30D158;
+  --track:#2C2C2E;--glass:rgba(44,44,48,.74);--glassbd:rgba(255,255,255,.10);--glassh:rgba(255,255,255,.14);--glasssh:0 10px 30px rgba(0,0,0,.5);
+  --stepbg:#2C2C2E;--sheetfill:#3A3A3C;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
+button{font:inherit;border:0;padding:0;margin:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 170px);
+  display:flex;flex-direction:column;gap:10px;min-height:100vh}
+h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.card{background:var(--card);border-radius:20px;padding:11px 16px;display:flex;flex-direction:column;gap:7px}
+.list{background:var(--card);border-radius:18px;padding:0 16px}
+.row{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--sep);width:100%;text-align:left}
+.row:first-child{border-top:0}
+.row .l{flex:1;font-size:16px}
+.row .r{font-size:15px;color:var(--sec)}
+.chev{color:var(--dash);font-size:22px;line-height:1;margin-top:-2px}
+.sect{display:flex;justify-content:space-between;align-items:baseline;padding:4px 16px 0;font-size:13px;color:var(--sec);font-weight:600}
+.sect button{font-size:14px;color:var(--link);font-weight:600}
+.muted{font-size:13px;color:var(--sec)}
+.green{color:var(--green);font-weight:700}
+/* tabs */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(100%,520px) - 32px);bottom:max(8px,calc(env(safe-area-inset-bottom) - 12px));
+  height:62px;border-radius:31px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;z-index:20}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--glassbd);box-shadow:var(--glasssh)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:27px;color:var(--tabin);font-size:10.5px;font-weight:600}
+.tab.on{background:var(--glassh);color:var(--text);font-weight:700}
+.restbar{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(100%,520px) - 32px);bottom:calc(max(8px,calc(env(safe-area-inset-bottom) - 12px)) + 70px);
+  height:50px;border-radius:25px;display:flex;align-items:center;gap:10px;padding:0 6px 0 10px;z-index:19}
+.restbar .t{font-size:20px;font-weight:800}
+.restbar .skip{margin-left:auto;height:38px;padding:0 14px;border-radius:19px;background:var(--glassh);font-size:14px;font-weight:700}
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 -4px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px}
+.wd .n{font-size:12px;font-weight:600;color:var(--ter)}
+.wd .c{width:38px;height:38px;border-radius:19px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.wd .dot{width:5px;height:5px;border-radius:3px}
+.wd.today .n,.wd.today .c{color:var(--red);font-weight:800}
+.wd.sel .c{background:var(--btn);color:var(--btnfg);font-weight:800}
+.wd.sun .c{color:var(--ter)}
+.wd.sel.sun .c{color:var(--btnfg)}
+.todaybtn{height:34px;padding:0 14px;border-radius:17px;background:var(--card);color:var(--link);font-size:15px;font-weight:700}
+/* exercise card */
+.ex-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ex-n{font-size:17px;font-weight:700}
+.wchip{font-size:13px;font-weight:600;color:var(--sec);background:var(--fill);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.tot{font-size:15px;color:var(--sec);white-space:nowrap}
+.tot b{font-weight:600}
+.sets{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.grp{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.plus{color:var(--ter);font-size:14px;font-weight:600}
+.pill{min-width:34px;height:34px;padding:0 9px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;background:var(--fill);color:var(--text)}
+.pill.ghost{background:transparent;border:1.5px dashed var(--dash);color:var(--ter)}
+.pill.add{min-width:40px;color:var(--ter)}
+.pill.sheet{background:var(--spill)}
+.bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:6px;border-radius:3px}
+.empty{padding:28px 16px;text-align:center;color:var(--sec);font-size:15px;line-height:1.45}
+/* sheet */
+.overlay{position:fixed;inset:0;background:var(--overlay);z-index:30;animation:fade .2s}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,520px);background:var(--sheet);border-radius:26px 26px 0 0;
+  padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:12px;z-index:31;animation:up .25s cubic-bezier(.2,.8,.2,1);
+  max-height:94vh;overflow:auto}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--grab);align-self:center}
+.closeb{width:36px;height:36px;border-radius:18px;background:var(--close);color:var(--sec);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.big{background:var(--scard);border-radius:20px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.round{width:54px;height:54px;border-radius:27px;font-size:30px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.val{font-size:66px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.key{height:50px;border-radius:12px;background:var(--key);font-size:25px;font-weight:600}
+.key:active{opacity:.6}
+.primary{height:54px;border-radius:16px;background:var(--btn);color:var(--btnfg);font-size:17px;font-weight:700;width:100%}
+.danger{height:44px;border-radius:14px;background:var(--card);color:var(--red);font-size:16px;font-weight:600;width:100%}
+.stepper{display:inline-grid;grid-template-columns:44px minmax(36px,auto) 44px;align-items:center;height:36px;border-radius:10px;background:var(--stepbg)}
+.sheet .stepper{background:var(--sheetfill)}
+.stepper button{height:36px;font-size:22px}
+.stepper span{text-align:center;font-size:16px;font-weight:700;padding:0 4px}
+.seg{display:grid;background:var(--fill2);border-radius:9px;padding:2px}
+.seg button{height:28px;border-radius:7px;font-size:13px;font-weight:500;padding:0 4px}
+.seg button.on{background:var(--seg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.lg button{height:32px;font-size:14px}
+.toggle{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill);flex:none;transition:background .2s}
+.toggle.on{background:var(--toggle)}
+.toggle i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}
+.toggle.on i{left:22px}
+/* progress */
+.prow{background:var(--card);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;width:100%;text-align:left}
+.mini{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;height:64px}
+.mini i{flex:1;max-width:14px;border-radius:4px;min-height:6px}
+.chart{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:170px}
+.chart .col{flex:1;max-width:52px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.chart .col i{width:100%;border-radius:7px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:-6px -6px 0 -10px}
+.nav button{display:flex;align-items:center;color:var(--link);font-size:17px;font-weight:500;min-height:44px}
+.stat .k{font-size:13px;color:var(--sec);font-weight:600}
+.stat .v{font-size:26px;font-weight:800}
+.tile{background:var(--card);border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;gap:1px}
+.tile .v{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px}
+.cal .h{text-align:center;font-size:12px;font-weight:600;color:var(--ter)}
+.cal button{justify-self:center;width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500}
+.cal .done{background:var(--btn);color:var(--btnfg);font-weight:700}
+.cal .tdy{border:2px solid var(--red);color:var(--red);font-weight:800}
+.cal .fut{color:var(--ter)}
+/* edit */
+.lab{font-size:13px;color:var(--sec);font-weight:600}
+.field{height:42px;border-radius:12px;background:var(--fill);border:0;padding:0 12px;font-size:17px;color:var(--text);width:100%;outline:none}
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:10px;padding:3px 0}
+.sw{justify-self:center;width:36px;height:36px;border-radius:18px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.days button{height:36px;border-radius:18px;font-size:14px;font-weight:500;background:var(--fill)}
+.days button.on{background:var(--btn);color:var(--btnfg);font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);background:var(--btn);color:var(--btnfg);
+  padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;z-index:50;animation:fade .2s;max-width:90%;text-align:center}
+.slide-l{animation:sl .22s ease-out}.slide-r{animation:sr .22s ease-out}
+@keyframes sl{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script>
+'use strict';
+/* ================= данные ================= */
+const KEY = 'dnevnik-sily-v2';
+const PALETTE = ['#FF3B30','#FF9500','#FFAE00','#2DB84D','#17BBB0','#30B0C7','#2A8CFF','#5856D6','#AF52DE','#FF2D55','#A2845E','#8E8E93'];
+const WD = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const WDF = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const MON = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const ALL_DAYS = [0,1,2,3,4,5,6];
+
+function seed(){
+  return {
+    v: 2,
+    exercises: [
+      {id:'sq', name:'Приседания', color:'#FFAE00', unit:'reps', weight:0, sets:4, days:ALL_DAYS.slice()},
+      {id:'pu', name:'Отжимания', color:'#FF2D55', unit:'reps', weight:0, sets:4, days:ALL_DAYS.slice()},
+      {id:'pl', name:'Подтягивания', color:'#2A8CFF', unit:'reps', weight:0, sets:4, days:ALL_DAYS.slice()},
+      {id:'sp', name:'Спринт', color:'#2DB84D', unit:'sec', weight:0, sets:4, days:ALL_DAYS.slice()},
+    ],
+    log: {
+      '2026-12-01': {
+        sq: {sets:[10,30,20,17], weight:0},
+        pu: {sets:[5,22,14,12], weight:0},
+        pl: {sets:[1,7,4,3,3,2,1], weight:0},
+      }
+    },
+    settings: {rest:120, sound:true, step:1, theme:'auto'}
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) } catch(e) { S = null }
+if (!S || !Array.isArray(S.exercises)) S = seed();
+S.settings = Object.assign({rest:120, sound:true, step:1, theme:'auto'}, S.settings || {});
+S.log = S.log || {};
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)) } catch(e) { toast('Не удалось сохранить') } }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ================= утилиты ================= */
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dateOf = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d) };
+const addDays = (k, n) => { const d = dateOf(k); d.setDate(d.getDate()+n); return keyOf(d) };
+const wdOf = k => (dateOf(k).getDay()+6)%7;
+const todayKey = () => keyOf(new Date());
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum = a => a.reduce((x,y)=>x+y, 0);
+function plural(n, f){ n = Math.abs(Math.trunc(n)); if (n%100>=11 && n%100<=14) return f[2]; const r = n%10; return r===1?f[0]:(r>=2&&r<=4?f[1]:f[2]) }
+const FORMS = {reps:['повторение','повторения','повторений'], sec:['секунда','секунды','секунд']};
+function hexA(hex, a){ const h = hex.replace('#',''); const n = parseInt(h,16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})` }
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+const tint = c => hexA(c, isDark() ? .2 : .12);
+const tint2 = c => hexA(c, isDark() ? .33 : .25);
+const fmtW = w => (w >= 0 ? '+' : '−') + String(Math.abs(w)).replace('.', ',') + ' кг';
+const dm = k => { const d = dateOf(k); return `${d.getDate()}.${pad(d.getMonth()+1)}` };
+const fullDate = k => { const d = dateOf(k); return `${WDF[wdOf(k)]}, ${d.getDate()} ${MON[d.getMonth()]}` };
+const exById = id => S.exercises.find(e => e.id === id);
+const entry = (k, id) => (S.log[k] && S.log[k][id]) || null;
+function entriesOf(id){ // [{k, sets, weight, total}] по возрастанию даты
+  return Object.keys(S.log).sort().filter(k => S.log[k][id] && S.log[k][id].sets.length)
+    .map(k => ({k, sets:S.log[k][id].sets, weight:S.log[k][id].weight||0, total:sum(S.log[k][id].sets)}));
+}
+function prevEntry(id, k){ const all = entriesOf(id).filter(e => e.k < k); return all.length ? all[all.length-1] : null }
+function dayHasLog(k){ return !!S.log[k] && Object.values(S.log[k]).some(e => e.sets && e.sets.length) }
+
+/* ================= тема ================= */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const t = S.settings.theme === 'auto' ? (mq.matches ? 'dark' : 'light') : S.settings.theme;
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeColor').setAttribute('content', t === 'dark' ? '#000000' : '#F2F2F7');
+}
+mq.addEventListener ? mq.addEventListener('change', () => { applyTheme(); render() }) : mq.addListener(() => { applyTheme(); render() });
+applyTheme();
+
+/* ================= звук ================= */
+let AC = null;
+function unlockAudio(){
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // не глушит музыку
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0);
+  } catch(e) {}
+}
+function ding(){
+  if (!AC) return;
+  try {
+    const t0 = AC.currentTime + 0.02, f = 1318.5, master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination);
+    [[1,1,.55],[2,.3,.35],[2.76,.14,.25],[5.4,.05,.12]].forEach(([m,a,tau]) => {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f*m;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(a, t0+0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + tau*7);
+      o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + tau*7 + 0.05);
+    });
+  } catch(e) {}
+}
+
+/* ================= состояние интерфейса ================= */
+const UI = { tab:'train', date:todayKey(), view:null, sheet:null, backup:false, range:'m', cal:null, rest:null, del:false, slide:'' };
+let lastToday = todayKey();
+
+/* ================= иконки ================= */
+const GEAR = (()=>{ const p=[]; for(let i=0;i<8;i++){ const a=i*Math.PI/4; for(const [r,da] of [[7.9,-.30],[10.6,-.17],[10.6,.17],[7.9,.30]]) p.push(`${(12+r*Math.cos(a+da)).toFixed(2)} ${(12+r*Math.sin(a+da)).toFixed(2)}`) } return 'M'+p.join(' L')+' Z' })();
+const IC = {
+  train:'<svg width="23" height="27" viewBox="4 4 92 114" aria-hidden="true"><path d="M22 62 V32 C22 21 29 14 40 14 H60 C71 14 78 21 78 32 V62" stroke="currentColor" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path fill="currentColor" d="M50 46 C72 46 88 61 88 81 C88 95 83 105 77 111 H23 C17 105 12 95 12 81 C12 61 28 46 50 46 Z"/></svg>',
+  prog:'<svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="12" width="5.2" height="9.5" rx="2" fill="currentColor"/><rect x="9.4" y="7" width="5.2" height="14.5" rx="2" fill="currentColor"/><rect x="16.3" y="2.5" width="5.2" height="19" rx="2" fill="currentColor"/></svg>',
+  hist:'<svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><mask id="mclk"><rect width="24" height="24" fill="white"/><path d="M12 6.8v5.6l3.6 2.2" stroke="black" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><circle cx="12" cy="12" r="10.2" fill="currentColor" mask="url(#mclk)"/></svg>',
+  set:`<svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><mask id="mgear"><rect width="24" height="24" fill="white"/><circle cx="12" cy="12" r="3.3" fill="black"/></mask><path d="${GEAR}" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" mask="url(#mgear)"/></svg>`,
+  back:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  del:'<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-7-7z"/><path d="M13 11l6 6M19 11l-6 6"/></svg>',
+  plus:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+};
+
+/* ================= общие куски ================= */
+const chain = parts => parts.map((p,i) => `<span class="grp">${p}${i < parts.length-1 ? '<span class="plus">+</span>' : ''}</span>`).join('');
+const seg = (items, sel, act, cls='') => `<div class="seg ${cls}" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(([v,l]) => `<button class="${v===sel?'on':''}" data-a="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const toggle = (on, act) => `<button class="toggle ${on?'on':''}" role="switch" aria-checked="${on}" data-a="${act}"><i></i></button>`;
+const stepper = (val, act, minW=64) => `<span class="stepper"><button data-a="${act}" data-v="-1" aria-label="Меньше">−</button><span style="min-width:${minW}px">${val}</span><button data-a="${act}" data-v="1" aria-label="Больше">+</button></span>`;
+
+function tabbar(){
+  const t = [['train','Тренировка'],['prog','Прогресс'],['hist','История'],['set','Настройки']];
+  return `<nav class="tabbar glass" aria-label="Разделы">${t.map(([k,l]) => `<button class="tab ${UI.tab===k?'on':''}" data-a="tab" data-v="${k}">${IC[k]}<span>${l}</span></button>`).join('')}</nav>`;
+}
+
+/* ================= Тренировка ================= */
+function exercisesFor(k){
+  const wd = wdOf(k);
+  return S.exercises.filter(e => (e.days||ALL_DAYS).includes(wd) || (entry(k, e.id) && entry(k, e.id).sets.length));
+}
+function weekStrip(){
+  const t = todayKey(), mon = addDays(UI.date, -wdOf(UI.date));
+  let h = '<div class="week" role="tablist">';
+  for (let i=0;i<7;i++){
+    const k = addDays(mon, i), d = dateOf(k).getDate();
+    const cls = ['wd', k===UI.date?'sel':'', k===t?'today':'', i===6?'sun':''].join(' ');
+    h += `<button class="${cls}" data-a="day" data-v="${k}" role="tab" aria-selected="${k===UI.date}"><span class="n">${WD[i]}</span><span class="c">${d}</span><span class="dot" style="background:${dayHasLog(k)?'var(--ter)':'transparent'}"></span></button>`;
+  }
+  return h + '</div>';
+}
+function exCard(ex, k){
+  const e = entry(k, ex.id), done = e ? e.sets : [], prev = prevEntry(ex.id, k);
+  const total = sum(done), step = S.settings.step;
+  const weight = e ? (e.weight||0) : (prev ? prev.weight : (ex.weight||0));
+  const parts = done.map((v,i) => `<button class="pill" data-a="set" data-ex="${ex.id}" data-i="${i}">${v}</button>`);
+  let ghosts = [];
+  if (prev) ghosts = prev.sets.slice(done.length);
+  else ghosts = Array(Math.max(0, (ex.sets||0) - done.length)).fill('');
+  ghosts.forEach((v,j) => parts.push(`<button class="pill ghost" data-a="set" data-ex="${ex.id}" data-i="${done.length}" aria-label="Подход ${done.length+j+1}">${v===''?'&nbsp;':v}</button>`));
+  parts.push(`<button class="pill add" data-a="set" data-ex="${ex.id}" data-i="${done.length}" aria-label="Добавить подход">${IC.plus}</button>`);
+  let note, pct = 0;
+  if (!prev){ note = total ? 'Первая запись · дальше будет цель' : 'Первый раз — просто запиши подходы'; pct = total ? 100 : 0 }
+  else {
+    const goal = prev.total + step;
+    if (total >= goal){ note = `<span class="green">Прогрессия +${total - prev.total}</span> к прошлому разу`; pct = 100 }
+    else if (total > 0){ note = `Ещё ${goal - total} до цели ${goal}+`; pct = Math.round(total/goal*100) }
+    else note = `Цель ${goal}+ · в прошлый раз ${prev.total}`;
+  }
+  return `<div class="card">
+    <div class="ex-h"><div style="display:flex;align-items:center;gap:8px;min-width:0"><span class="ex-n" style="color:${ex.color}">${esc(ex.name)}</span><button class="wchip" data-a="set" data-ex="${ex.id}" data-i="${done.length}">${fmtW(weight)}</button></div>
+    <span class="tot"><b>${total}</b> ${plural(total, FORMS[ex.unit])}</span></div>
+    <div class="sets">${chain(parts)}</div>
+    <div style="display:flex;flex-direction:column;gap:5px"><div class="bar"><i style="width:${pct}%;background:${ex.color}"></i></div><span class="muted">${note}</span></div>
+  </div>`;
+}
+function trainView(){
+  const t = todayKey(), k = UI.date;
+  const rel = k===t ? ' · сегодня' : k===addDays(t,-1) ? ' · вчера' : k===addDays(t,1) ? ' · завтра' : '';
+  const list = exercisesFor(k);
+  const cards = list.length ? list.map(ex => exCard(ex, k)).join('')
+    : `<div class="empty">В этот день упражнений нет.<br><span class="muted">Дни выбираются в настройках упражнения.</span></div>`;
+  return `<div style="display:flex;align-items:center;justify-content:space-between"><h1>Тренировка</h1>${k!==t?'<button class="todaybtn" data-a="today">Сегодня</button>':''}</div>
+    ${weekStrip()}
+    <div class="${UI.slide}" style="display:flex;flex-direction:column;gap:10px"><div class="muted" style="font-size:14px;font-weight:600;margin-top:2px">${fullDate(k)}${rel}</div>${cards}</div>`;
+}
+
+/* ================= Запись подхода ================= */
+function openSheet(exId, i){
+  const k = UI.date, e = entry(k, exId), done = e ? e.sets : [], prev = prevEntry(exId, k), ex = exById(exId);
+  const editing = i < done.length;
+  const pv = prev && prev.sets[i] != null ? prev.sets[i] : null;
+  const value = editing ? done[i] : (pv != null ? pv : (done.length ? done[done.length-1] : 0));
+  const weight = e ? (e.weight||0) : (prev ? prev.weight : (ex.weight||0));
+  UI.sheet = {ex:exId, i, value, typed:false, weight, editing, pv};
+  UI.del = false;
+}
+function sheetView(){
+  const s = UI.sheet, ex = exById(s.ex), k = UI.date, e = entry(k, s.ex), done = e ? e.sets.slice() : [], prev = prevEntry(s.ex, k);
+  if (s.editing) done[s.i] = s.value; else done.push(s.value);
+  const newTotal = sum(done), goal = prev ? prev.total + S.settings.step : null;
+  let diff = '';
+  if (s.pv != null){ const d = s.value - s.pv; diff = d>0 ? `<span class="green">+${d} к прошлому разу</span>` : d<0 ? `<span style="color:var(--sec);font-weight:700">−${-d} к прошлому разу</span>` : `<span style="color:var(--sec);font-weight:700">как в прошлый раз</span>` }
+  const pills = done.map((v,j) => j===s.i ? `<span class="pill" style="background:${tint(ex.color)};color:${ex.color};font-weight:800">${v}</span>` : `<span class="pill sheet">${v}</span>`);
+  let right;
+  if (goal != null){ const ok = newTotal >= goal; right = `<span style="display:block;font-size:17px;font-weight:800;color:${ok?'var(--green)':'var(--text)'}">${newTotal} из ${goal}+</span><span style="font-size:12px;font-weight:700;color:${ok?'var(--green)':'var(--sec)'}">${ok?'прогрессия есть':'ещё '+(goal-newTotal)}</span>` }
+  else right = `<span style="display:block;font-size:17px;font-weight:800">= ${newTotal}</span>`;
+  const isToday = k === todayKey(), rest = S.settings.rest;
+  const label = s.editing ? 'Сохранить' : (isToday && rest ? `Записать · отдых ${rest/60} мин` : 'Записать');
+  const keys = '123456789'.split('').map(d => `<button class="key" data-a="k" data-v="${d}">${d}</button>`).join('') + '<span></span><button class="key" data-a="k" data-v="0">0</button>' + `<button class="key" style="background:transparent;display:flex;align-items:center;justify-content:center" data-a="bs" aria-label="Стереть">${IC.del}</button>`;
+  return `<div class="overlay" data-a="close"></div>
+  <div class="sheet" role="dialog" aria-label="${esc(ex.name)}">
+    <div class="grab"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:17px;font-weight:700;color:${ex.color}">${esc(ex.name)}</div><div class="muted" style="font-weight:600">Подход ${s.i+1}${s.pv!=null?' · в прошлый раз '+s.pv:''}</div></div>
+      <button class="closeb" data-a="close" aria-label="Закрыть">✕</button></div>
+    <div class="big"><button class="round" style="background:var(--sheetfill)" data-a="pm" data-v="-1" aria-label="Минус один">−</button>
+      <div style="text-align:center"><div class="val">${s.value}</div><div style="font-size:13px;margin-top:5px;min-height:16px">${diff}</div></div>
+      <button class="round" style="background:${tint(ex.color)};color:${ex.color}" data-a="pm" data-v="1" aria-label="Плюс один">+</button></div>
+    <div style="background:var(--scard);border-radius:16px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:16px">Доп. вес</span>${stepper(fmtW(s.weight), 'sw')}</div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="sets" style="flex:1">${chain(pills)}</div><span style="text-align:right;line-height:1.15;flex:none">${right}</span></div>
+    <div class="keys">${keys}</div>
+    <button class="primary" data-a="saveSet">${label}</button>
+    ${s.editing ? `<button class="danger" style="background:transparent" data-a="rmSet">${UI.del?'Нажми ещё раз, чтобы удалить':'Удалить подход'}</button>` : ''}
+  </div>`;
+}
+function saveSet(){
+  const s = UI.sheet, k = UI.date;
+  S.log[k] = S.log[k] || {};
+  const e = S.log[k][s.ex] || (S.log[k][s.ex] = {sets:[], weight:s.weight});
+  if (s.editing) e.sets[s.i] = s.value; else e.sets.push(s.value);
+  e.weight = s.weight;
+  save();
+  const startRest = !s.editing && k === todayKey() && S.settings.rest > 0;
+  UI.sheet = null;
+  if (startRest){ UI.rest = {end: Date.now() + S.settings.rest*1000, total: S.settings.rest} }
+}
+
+/* ================= Прогресс ================= */
+function inRange(k){
+  if (UI.range === 'all') return true;
+  const days = UI.range === 'm' ? 30 : 90;
+  return k >= addDays(todayKey(), -days);
+}
+function mini(vals, c){
+  if (!vals.length) return '<div class="mini"></div>';
+  const mx = Math.max(...vals), lo = Math.min(...vals)*0.8;
+  return `<div class="mini" aria-hidden="true">${vals.map((v,i) => `<i style="height:${mx===lo?100:Math.round(18+82*(v-lo)/(mx-lo))}%;background:${i===vals.length-1?c:tint2(c)}"></i>`).join('')}</div>`;
+}
+function progView(){
+  if (UI.view && UI.view.type === 'ex') return exDetail(UI.view.id);
+  const rows = S.exercises.map(ex => {
+    const all = entriesOf(ex.id), r = all.filter(e => inRange(e.k));
+    if (!all.length) return `<div class="prow"><div style="display:flex;flex-direction:column;gap:5px"><span class="ex-n" style="color:${ex.color}">${esc(ex.name)}</span><span class="muted">Пока нет записей</span></div>${mini([], ex.color)}</div>`;
+    const last = all[all.length-1], rec = Math.max(...all.map(e => e.total));
+    const d = r.length >= 2 ? r[r.length-1].total - r[0].total : null;
+    const delta = d != null && d > 0 ? ` · <span class="green">+${d} с начала</span>` : '';
+    return `<button class="prow" data-a="openEx" data-v="${ex.id}"><div style="display:flex;flex-direction:column;gap:5px"><span class="ex-n" style="color:${ex.color}">${esc(ex.name)}</span>
+      <span style="font-size:15px"><b style="font-weight:600">${last.total}</b> <span style="color:var(--sec)">${plural(last.total, FORMS[ex.unit])}</span></span>
+      <span class="muted" style="font-weight:600">Рекорд ${rec}${delta}</span></div>${mini(r.slice(-10).map(e => e.total), ex.color)}</button>`;
+  }).join('');
+  return `<h1>Прогресс</h1>${seg([['m','Месяц'],['3m','3 месяца'],['all','Всё время']], UI.range, 'range', 'lg')}${rows}`;
+}
+function exDetail(id){
+  const ex = exById(id); if (!ex){ UI.view = null; return progView() }
+  const all = entriesOf(id), c = ex.color, step = S.settings.step;
+  const nav = `<div class="nav"><button data-a="back">${IC.back}<span>Прогресс</span></button><button data-a="editEx" data-v="${id}" style="font-weight:600">Изменить</button></div>`;
+  const head = `<div><h1 style="color:${c}">${esc(ex.name)}</h1><div class="muted" style="font-size:14px;font-weight:600">Сумма ${ex.unit==='sec'?'секунд':'повторений'} за тренировку</div></div>`;
+  if (!all.length) return nav + head + `<div class="card"><div class="empty">Пока нет записей. Запиши первую тренировку во вкладке «Тренировка».</div></div>`;
+  const last = all[all.length-1], rec = Math.max(...all.map(e => e.total)), seven = all.slice(-7);
+  const mx = Math.max(...seven.map(e => e.total)), lo = Math.min(...seven.map(e => e.total))*0.85;
+  const bars = seven.map((e,i) => `<div class="col"><span style="font-size:12px;font-weight:700">${e.total}</span><i style="height:${mx===lo?100:Math.round(20+80*(e.total-lo)/(mx-lo))}%;background:${i===seven.length-1?c:tint2(c)}"></i><span style="font-size:11px;color:var(--sec);font-weight:600">${dm(e.k)}</span></div>`).join('');
+  let best = {v:-1,k:''}; all.forEach(e => e.sets.forEach(v => { if (v > best.v) best = {v, k:e.k} }));
+  const first = all[0]; const growth = all.length > 1 && first.total > 0 ? Math.round((last.total-first.total)/first.total*100) : null;
+  const gStr = growth == null ? '—' : (growth > 0 ? '+' : '') + growth + '%';
+  const list = all.slice().reverse().map((e,i) => `<button class="row" data-a="day" data-v="${e.k}" data-go="train"><span style="width:44px;color:var(--sec);font-size:15px">${dm(e.k)}</span><span style="flex:1;font-size:15px">${e.sets.join(' + ')}${e.weight?` <span class="muted">${fmtW(e.weight)}</span>`:''}</span><span style="font-size:15px;font-weight:700;color:${c}">${e.total}</span></button>`).join('');
+  const stat = (k,v,col) => `<div class="stat"><div class="k">${k}</div><div class="v" style="color:${col||'var(--text)'}">${v}</div></div>`;
+  return nav + head + `<div class="card" style="padding:16px;gap:0"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px">${stat('Последняя', last.total)}${stat('Рекорд', rec)}${stat('Цель', (last.total+step)+'+', c)}</div><div class="chart">${bars}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div class="tile"><span class="muted" style="font-weight:600">Лучший подход</span><span class="v">${best.v}</span><span class="muted" style="font-weight:600">${fullDate(best.k).split(', ')[1]}</span></div>
+      <div class="tile"><span class="muted" style="font-weight:600">Рост с начала</span><span class="v" style="color:${growth>0?'var(--green)':'var(--text)'}">${gStr}</span><span class="muted" style="font-weight:600">${all.length > 1 ? `с ${first.total} до ${last.total}` : 'пока одна запись'}</span></div></div>
+    <div class="list">${list}</div>`;
+}
+
+/* ================= История ================= */
+function weekStreak(){
+  const t = todayKey(); let mon = addDays(t, -wdOf(t)), n = 0;
+  const has = m => { for (let i=0;i<7;i++) if (dayHasLog(addDays(m,i))) return true; return false };
+  if (!has(mon)) mon = addDays(mon, -7);
+  while (has(mon)) { n++; mon = addDays(mon, -7) }
+  return n;
+}
+function histView(){
+  const t = todayKey(); if (!UI.cal) UI.cal = t.slice(0,7);
+  const [y,m] = UI.cal.split('-').map(Number), first = new Date(y, m-1, 1), off = (first.getDay()+6)%7, nd = new Date(y, m, 0).getDate();
+  let cells = WD.map(d => `<span class="h">${d}</span>`).join('') + '<span></span>'.repeat(off);
+  for (let d=1; d<=nd; d++){
+    const k = `${y}-${pad(m)}-${pad(d)}`, cls = dayHasLog(k) ? 'done' : k===t ? 'tdy' : k>t ? 'fut' : '';
+    cells += `<button class="${cls}" data-a="day" data-v="${k}" data-go="train">${d}</button>`;
+  }
+  const st = weekStreak();
+  const cal = `<div class="card" style="padding:12px 12px 10px 16px;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;align-items:center;gap:2px"><button data-a="cal" data-v="-1" aria-label="Прошлый месяц" style="color:var(--link);font-size:22px;width:30px;height:32px">‹</button><span style="font-size:17px;font-weight:700">${MONN[m-1]}${y!==new Date().getFullYear()?' '+y:''}</span><button data-a="cal" data-v="1" aria-label="Следующий месяц" style="color:var(--link);font-size:22px;width:30px;height:32px">›</button></div>
+    <span class="muted" style="font-weight:600">${st>=2?`серия ${st} ${plural(st,['неделя','недели','недель'])}`:''}</span></div><div class="cal">${cells}</div></div>`;
+  const days = Object.keys(S.log).filter(dayHasLog).sort().reverse().slice(0, 60);
+  const list = days.map(k => {
+    const rows = S.exercises.filter(ex => entry(k, ex.id) && entry(k, ex.id).sets.length).map(ex => { const e = entry(k, ex.id);
+      return `<button class="row" style="min-height:40px" data-a="day" data-v="${k}" data-go="train"><span style="width:8px;height:8px;border-radius:4px;background:${ex.color};flex:none"></span><span style="flex:1;font-size:15px">${esc(ex.name)}${e.weight?` <span class="muted">${fmtW(e.weight)}</span>`:''}</span><span style="font-size:14px;color:var(--sec)">${e.sets.join('+')}</span><span style="width:38px;text-align:right;font-size:15px;font-weight:700">${sum(e.sets)}</span></button>` }).join('');
+    return rows ? `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:700;padding:0 4px">${fullDate(k)}</span><div class="list">${rows}</div></div>` : '';
+  }).join('');
+  return `<h1>История</h1>${cal}${list || '<div class="empty">Здесь появятся твои тренировки.</div>'}`;
+}
+
+/* ================= Настройки ================= */
+function setView(){
+  if (UI.view && UI.view.type === 'edit') return editView();
+  const st = S.settings;
+  const ex = S.exercises.map(e => `<button class="row" data-a="editEx" data-v="${e.id}"><span style="width:12px;height:12px;border-radius:6px;background:${e.color};flex:none"></span><span class="l">${esc(e.name)}</span><span class="r">${e.unit==='sec'?'секунды':'повторения'}</span><span class="chev">›</span></button>`).join('')
+    || '<div class="row"><span class="l muted">Упражнений пока нет</span></div>';
+  return `<h1>Настройки</h1>
+    <div class="sect"><span>Упражнения</span><button data-a="newEx">＋ Упражнение</button></div><div class="list">${ex}</div>
+    <div class="sect"><span>Общие</span></div><div class="list">
+      <div class="row"><span class="l">Отдых</span><div style="width:224px">${seg([[0,'Выкл'],[120,'2 мин'],[180,'3 мин'],[300,'5 мин']], st.rest, 'rest')}</div></div>
+      <div class="row"><span class="l">Звук в конце отдыха</span>${toggle(st.sound, 'sound')}</div>
+      <div class="row"><span class="l">Цель: прошлый раз +</span>${stepper(st.step, 'step', 36)}</div>
+      <div class="row"><span class="l">Тема</span><div style="width:214px">${seg([['light','Светлая'],['dark','Тёмная'],['auto','Авто']], st.theme, 'theme')}</div></div>
+      <button class="row" data-a="backup"><span class="l">Резервная копия</span><span class="r">файл</span><span class="chev">›</span></button>
+    </div>`;
+}
+function editView(){
+  const d = UI.view.draft, isNew = UI.view.isNew;
+  const sw = PALETTE.map(c => `<button class="sw" data-a="ecolor" data-v="${c}" aria-label="Цвет" style="background:${c};${c===d.color?`box-shadow:0 0 0 3px var(--card),0 0 0 5.5px ${c}`:''}"></button>`).join('');
+  const days = WD.map((w,i) => `<button class="${d.days.includes(i)?'on':''}" data-a="eday" data-v="${i}">${w}</button>`).join('');
+  return `<div class="nav"><button data-a="back">${IC.back}<span>${UI.view.from==='prog'?'Назад':'Настройки'}</span></button><button data-a="esave" style="font-weight:600">${isNew?'Добавить':'Готово'}</button></div>
+    <h1 style="color:${d.color}">${esc(d.name) || 'Новое упражнение'}</h1>
+    <div class="card" style="gap:6px"><span class="lab">Название</span><input class="field" id="ename" value="${esc(d.name)}" placeholder="Например, Приседания" maxlength="40" autocomplete="off"></div>
+    <div class="card" style="gap:8px"><span class="lab">Цвет</span><div class="swatches">${sw}</div></div>
+    <div class="card" style="gap:8px"><span class="lab">Что считаем</span>${seg([['reps','Повторения'],['sec','Секунды']], d.unit, 'eunit', 'lg')}</div>
+    <div class="list" style="padding:0 6px 0 16px"><div class="row"><span class="l">Доп. вес</span>${stepper(fmtW(d.weight), 'ew')}</div><div class="row"><span class="l">Подходов сначала</span>${stepper(d.sets, 'esets', 36)}</div></div>
+    <div class="card" style="gap:8px"><span class="lab">Дни, когда оно в «Тренировке»</span><div class="days">${days}</div></div>
+    ${isNew ? '' : `<button class="danger" data-a="edel">${UI.del?'Нажми ещё раз — удалятся и записи':'Удалить упражнение'}</button>`}`;
+}
+function backupView(){
+  return `<div class="overlay" data-a="close"></div><div class="sheet" role="dialog" aria-label="Резервная копия">
+    <div class="grab"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:800">Резервная копия</span><button class="closeb" data-a="close" aria-label="Закрыть">✕</button></div>
+    <div class="muted" style="font-size:15px;line-height:1.45">Все записи хранятся только на этом телефоне. Сохрани копию файлом — в «Файлы», iCloud или себе в Telegram. На новом телефоне открой приложение и нажми «Загрузить копию».</div>
+    <button class="primary" data-a="export">Сохранить копию</button>
+    <button class="primary" style="background:var(--scard);color:var(--text)" data-a="import">Загрузить копию</button>
+    <input type="file" id="importFile" accept="application/json,.json,text/plain" style="display:none">
+  </div>`;
+}
+
+/* ================= отрисовка ================= */
+function render(){
+  const app = document.getElementById('app');
+  const html = UI.tab === 'train' ? trainView() : UI.tab === 'prog' ? progView() : UI.tab === 'hist' ? histView() : setView();
+  app.innerHTML = html;
+  UI.slide = '';
+  let layer = tabbar();
+  if (UI.rest) layer += restBar();
+  if (UI.sheet) layer += sheetView();
+  if (UI.backup) layer += backupView();
+  document.getElementById('layer').innerHTML = layer;
+  const n = document.getElementById('ename');
+  if (n) n.addEventListener('input', () => { UI.view.draft.name = n.value; const h = document.querySelector('#app h1'); if (h) h.textContent = n.value || 'Новое упражнение' });
+  const f = document.getElementById('importFile');
+  if (f) f.addEventListener('change', importFile);
+}
+function restBar(){
+  const left = Math.max(0, Math.ceil((UI.rest.end - Date.now())/1000)), frac = left / UI.rest.total;
+  return `<div class="restbar glass" role="timer"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3.5"/><circle id="restRing" cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="75.4" stroke-dashoffset="${(75.4*(1-frac)).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 15 15)"/></svg>
+    <span style="font-size:15px;font-weight:600;color:var(--sec)">Отдых</span><span class="t" id="restT">${Math.floor(left/60)}:${pad(left%60)}</span><button class="skip" data-a="skip">Пропустить</button></div>`;
+}
+setInterval(() => {
+  if (!UI.rest) return;
+  const left = Math.ceil((UI.rest.end - Date.now())/1000);
+  if (left <= 0){ UI.rest = null; if (S.settings.sound && document.visibilityState === 'visible') ding(); render(); return }
+  const t = document.getElementById('restT'), r = document.getElementById('restRing');
+  if (t) t.textContent = `${Math.floor(left/60)}:${pad(left%60)}`;
+  if (r) r.setAttribute('stroke-dashoffset', (75.4*(1-left/UI.rest.total)).toFixed(1));
+}, 250);
+
+let toastT;
+function toast(msg){
+  clearTimeout(toastT); let el = document.querySelector('.toast'); if (el) el.remove();
+  el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; document.body.appendChild(el);
+  toastT = setTimeout(() => el.remove(), 2200);
+}
+
+/* ================= копия ================= */
+async function exportData(){
+  const name = `dnevnik-sily-${todayKey()}.json`, data = JSON.stringify(S, null, 1);
+  const file = new File([data], name, {type:'application/json'});
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'Дневник силы — копия'}); return }
+  } catch(e) { if (e && e.name === 'AbortError') return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Копия сохранена');
+}
+function importFile(ev){
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.exercises) || typeof d.log !== 'object') throw 0;
+      S = d; S.settings = Object.assign({rest:120, sound:true, step:1, theme:'auto'}, S.settings || {});
+      save(); applyTheme(); UI.backup = false; UI.view = null; render(); toast('Копия загружена');
+    } catch(e) { toast('Это не файл копии Дневника силы') }
+  };
+  r.readAsText(f);
+}
+
+/* ================= действия ================= */
+function newId(){ return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,5) }
+function act(a, el){
+  const v = el.dataset.v;
+  switch (a){
+    case 'tab': UI.tab = v; UI.view = null; UI.del = false; window.scrollTo(0,0); break;
+    case 'day': { const prev = UI.date; UI.date = v; UI.slide = v > prev ? 'slide-l' : v < prev ? 'slide-r' : ''; if (el.dataset.go) { UI.tab = 'train'; UI.view = null; window.scrollTo(0,0) } break }
+    case 'today': { const t = todayKey(); UI.slide = t > UI.date ? 'slide-l' : 'slide-r'; UI.date = t; break }
+    case 'set': openSheet(el.dataset.ex, +el.dataset.i); break;
+    case 'close': UI.sheet = null; UI.backup = false; UI.del = false; break;
+    case 'k': { const s = UI.sheet; s.value = s.typed ? Math.min(9999, s.value*10 + +v) : +v; s.typed = true; break }
+    case 'bs': { const s = UI.sheet; s.value = Math.floor(s.value/10); s.typed = true; break }
+    case 'pm': { const s = UI.sheet; s.value = Math.max(0, s.value + +v); s.typed = true; break }
+    case 'sw': { const s = UI.sheet; s.weight = Math.max(0, Math.round((s.weight + 0.5 * +v)*2)/2); break }
+    case 'saveSet': saveSet(); break;
+    case 'rmSet': {
+      if (!UI.del){ UI.del = true; break }
+      const s = UI.sheet, e = entry(UI.date, s.ex);
+      if (e){ e.sets.splice(s.i, 1); if (!e.sets.length) delete S.log[UI.date][s.ex]; if (!Object.keys(S.log[UI.date]).length) delete S.log[UI.date]; save() }
+      UI.sheet = null; UI.del = false; break;
+    }
+    case 'skip': UI.rest = null; break;
+    case 'range': UI.range = v; break;
+    case 'openEx': UI.view = {type:'ex', id:v}; window.scrollTo(0,0); break;
+    case 'back': UI.view = UI.view && UI.view.type === 'edit' && UI.view.from === 'prog' ? {type:'ex', id:UI.view.id} : null; if (UI.view) UI.tab = 'prog'; UI.del = false; window.scrollTo(0,0); break;
+    case 'editEx': { const e = exById(v); UI.view = {type:'edit', id:v, isNew:false, from:UI.tab, draft:JSON.parse(JSON.stringify(e))}; UI.view.draft.days = UI.view.draft.days || ALL_DAYS.slice(); UI.tab = 'set'; UI.del = false; window.scrollTo(0,0); break }
+    case 'newEx': { const used = S.exercises.map(e => e.color), c = PALETTE.find(p => !used.includes(p)) || PALETTE[0];
+      UI.view = {type:'edit', id:null, isNew:true, from:'set', draft:{id:newId(), name:'', color:c, unit:'reps', weight:0, sets:4, days:ALL_DAYS.slice()}}; window.scrollTo(0,0); break }
+    case 'ecolor': UI.view.draft.color = v; break;
+    case 'eunit': UI.view.draft.unit = v; break;
+    case 'ew': UI.view.draft.weight = Math.max(0, Math.round((UI.view.draft.weight + 0.5 * +v)*2)/2); break;
+    case 'esets': UI.view.draft.sets = Math.min(12, Math.max(1, UI.view.draft.sets + +v)); break;
+    case 'eday': { const d = UI.view.draft, i = +v; d.days = d.days.includes(i) ? d.days.filter(x => x !== i) : d.days.concat(i).sort(); break }
+    case 'esave': {
+      const d = UI.view.draft; d.name = (d.name || '').trim();
+      if (!d.name){ toast('Напиши название упражнения'); return }
+      if (UI.view.isNew) S.exercises.push(d); else S.exercises[S.exercises.findIndex(e => e.id === d.id)] = d;
+      save(); const from = UI.view.from, id = d.id; UI.view = from === 'prog' ? {type:'ex', id} : null; UI.tab = from === 'prog' ? 'prog' : 'set';
+      toast(UI.view ? 'Сохранено' : 'Сохранено'); window.scrollTo(0,0); break;
+    }
+    case 'edel': {
+      if (!UI.del){ UI.del = true; break }
+      const id = UI.view.draft.id; S.exercises = S.exercises.filter(e => e.id !== id);
+      Object.keys(S.log).forEach(k => { delete S.log[k][id]; if (!Object.keys(S.log[k]).length) delete S.log[k] });
+      save(); UI.view = null; UI.tab = 'set'; UI.del = false; toast('Упражнение удалено'); break;
+    }
+    case 'rest': S.settings.rest = +v; save(); if (!+v) UI.rest = null; break;
+    case 'sound': S.settings.sound = !S.settings.sound; save(); if (S.settings.sound) ding(); break;
+    case 'step': S.settings.step = Math.min(20, Math.max(1, S.settings.step + +v)); save(); break;
+    case 'theme': S.settings.theme = v; save(); applyTheme(); break;
+    case 'backup': UI.backup = true; break;
+    case 'export': exportData(); return;
+    case 'import': { const f = document.getElementById('importFile'); if (f) f.click(); return }
+    case 'cal': { const [y,m] = UI.cal.split('-').map(Number), d = new Date(y, m-1 + +v, 1); UI.cal = `${d.getFullYear()}-${pad(d.getMonth()+1)}`; break }
+  }
+  render();
+}
+document.addEventListener('click', e => {
+  unlockAudio();
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  e.preventDefault(); act(el.dataset.a, el);
+});
+
+/* свайп по дням */
+let tx = null, ty = null;
+document.addEventListener('touchstart', e => { if (UI.tab !== 'train' || UI.sheet || UI.backup) { tx = null; return } const t = e.touches[0]; tx = t.clientX; ty = t.clientY }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (tx == null) return; const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dy) < 50){ UI.slide = dx < 0 ? 'slide-l' : 'slide-r'; UI.date = addDays(UI.date, dx < 0 ? 1 : -1); render() }
+}, {passive:true});
+
+/* смена дня, возврат в приложение */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const t = todayKey();
+  if (t !== lastToday){ if (UI.date === lastToday) UI.date = t; lastToday = t }
+  if (UI.rest && UI.rest.end <= Date.now()) UI.rest = null;
+  render();
+});
+
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
